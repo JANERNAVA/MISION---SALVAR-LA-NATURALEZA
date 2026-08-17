@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misión: Salvar la Naturaleza</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#d9f3df,#eaf1d0);color:#17351e;min-height:100vh}
+.wrap{max-width:850px;margin:auto;padding:25px}
+.card{background:white;border-radius:25px;padding:30px;box-shadow:0 12px 35px #0002;margin-top:25px}
+h1{text-align:center;font-size:2.3rem;margin:5px}.center{text-align:center}
+.stats{display:flex;justify-content:space-around;background:#edf7ee;border-radius:15px;padding:14px;margin:20px 0;font-weight:bold}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.level{padding:12px;border-radius:14px;text-align:center;background:#eee;color:#777}
+.level.active{background:#d9efd9;color:#24572d}.level.done{background:#bfe1c4;color:#17351e}
+.scenario{font-size:1.2rem;font-weight:bold;line-height:1.5}
+.option{width:100%;padding:15px;margin:8px 0;border:2px solid #d9e7da;border-radius:13px;background:#fff;text-align:left;font-size:1rem;cursor:pointer}
+.option:hover{background:#eef8ef}.correct{background:#d9f1dc!important;border-color:#4e9659!important}.wrong{background:#f8dada!important;border-color:#b95555!important}
+.feedback{min-height:50px;margin:15px 0;font-weight:bold;line-height:1.45}
+button.main{border:0;background:#286638;color:white;padding:14px 25px;border-radius:13px;font-size:1rem;cursor:pointer}
+.hidden{display:none}.badge{font-size:4rem}.resultscore{font-size:3rem;font-weight:bold}
+@media(max-width:600px){.levels{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card" id="intro">
+<div class="center"><div class="badge">🌎</div><h1>Misión: Salvar la Naturaleza</h1>
+<p><b>Un desafío interactivo sobre nuestra relación con el ambiente</b></p>
+<p>Completa los 4 niveles y demuestra que sabes aplicar los conceptos de <b>biocentrismo, justicia socioambiental, Buen Vivir y derechos de la naturaleza.</b></p>
+<button class="main" onclick="start()">🚀 Comenzar misión</button></div>
+</div>
+
+<div class="card hidden" id="game">
+<div class="stats"><span>❤️ Vidas: <b id="lives">3</b></span><span>⭐ Puntos: <b id="points">0</b></span><span>🎯 Reto: <b id="num">1</b>/8</span></div>
+<div class="levels">
+<div class="level active" id="lv1">🌱<br>Biocentrismo</div>
+<div class="level" id="lv2">⚖️<br>Justicia</div>
+<div class="level" id="lv3">🌎<br>Buen Vivir</div>
+<div class="level" id="lv4">🌿<br>Derechos</div>
+</div>
+<p class="scenario" id="scenario"></p>
+<div id="options"></div>
+<div class="feedback" id="feedback"></div>
+<div class="center"><button class="main" id="next" onclick="next()" disabled>Siguiente ➜</button></div>
+</div>
+
+<div class="card hidden center" id="result">
+<div class="badge">🏆</div><h1>¡Misión completada!</h1>
+<div class="resultscore" id="final"></div>
+<p id="msg"></p>
+<p><b>Conceptos trabajados:</b><br>Biocentrismo · Justicia socioambiental · Buen Vivir (Sumak Kawsay) · Naturaleza como sujeto de derechos.</p>
+<button class="main" onclick="start()">🔄 Jugar nuevamente</button>
+</div>
+</div>
+
+<script>
+const qs=[
+["🌱 NIVEL 1 — BIOCENTRISMO","En una comunidad quieren talar un bosque para construir un proyecto. ¿Cuál decisión representa mejor una visión biocéntrica?",["Talarlo porque la madera tiene valor económico.","Conservarlo porque los seres vivos y el ecosistema tienen un valor propio.","Talarlo y sembrar árboles solamente después.","Usarlo hasta que deje de ser rentable."],1,"El biocentrismo reconoce que la naturaleza y los seres vivos poseen valor más allá de su utilidad para las personas."],
+["🌱 NIVEL 1 — BIOCENTRISMO","¿Cuál acción demuestra mayor respeto por una especie animal?",["Proteger su hábitat aunque no genere beneficios económicos.","Protegerla únicamente si atrae turistas.","Usarla como recurso cuando sea necesario.","Ignorarla porque no pertenece a la comunidad."],0,"Una visión biocéntrica reconoce el valor propio de los seres vivos."],
+["⚖️ NIVEL 2 — JUSTICIA SOCIOAMBIENTAL","Una fábrica contamina el río que utiliza una comunidad para obtener agua. ¿Qué sería más justo?",["Ignorar la situación porque genera empleo.","Trasladar a la comunidad sin consultar.","Exigir soluciones, participación comunitaria y reparación del daño.","Permitir la contaminación si la empresa paga impuestos."],2,"La justicia socioambiental busca equidad, participación y protección de las comunidades afectadas."],
+["⚖️ NIVEL 2 — JUSTICIA SOCIOAMBIENTAL","¿Por qué los problemas ambientales también son problemas sociales?",["Porque afectan de igual manera a todas las personas.","Porque pueden afectar más a comunidades que dependen directamente de los recursos naturales.","Porque solo afectan a los gobiernos.","Porque no tienen relación con la calidad de vida."],1,"La contaminación y el deterioro ambiental pueden afectar de manera desigual a diferentes comunidades."],
+["🌎 NIVEL 3 — BUEN VIVIR","Una comunidad debe decidir entre aumentar el consumo de recursos o buscar un equilibrio. ¿Qué opción representa el Buen Vivir?",["Consumir sin límites.","Buscar bienestar económico, social y ambiental en armonía con la naturaleza.","Priorizar únicamente las ganancias.","Evitar toda actividad productiva."],1,"El Buen Vivir busca una vida equilibrada entre las personas, la comunidad y la naturaleza."],
+["🌎 NIVEL 3 — BUEN VIVIR","¿Cuál situación refleja mejor el Sumak Kawsay?",["Una comunidad toma decisiones considerando el bienestar colectivo y el cuidado del territorio.","Cada persona busca únicamente su beneficio.","Los recursos se explotan hasta agotarlos.","El crecimiento económico es el único objetivo."],0,"El Buen Vivir propone relaciones armónicas entre comunidad, personas y naturaleza."],
+["🌿 NIVEL 4 — DERECHOS DE LA NATURALEZA","¿Qué significa reconocer a la naturaleza como sujeto de derechos?",["Reconocer que solo las personas pueden defenderla.","Reconocer su derecho a existir, mantenerse y regenerarse.","Considerarla únicamente un recurso económico.","Permitir su explotación sin límites."],1,"La naturaleza como sujeto de derechos recibe protección por su propio valor y por sus procesos de vida y regeneración."],
+["🌿 NIVEL 4 — DERECHOS DE LA NATURALEZA","Una empresa daña gravemente un río. Desde esta perspectiva, ¿qué debería buscarse?",["Solo una compensación económica para la empresa afectada.","Que el río sea reparado y se protejan sus procesos naturales de recuperación.","Continuar la actividad sin cambios.","Esperar a que la contaminación desaparezca sola."],1,"Reconocer derechos a la naturaleza implica proteger y, cuando sea necesario, restaurar sus ciclos y ecosistemas."]
+];
+let i=0,score=0,lives=3,answered=false;
+function start(){i=0;score=0;lives=3;document.getElementById('intro').classList.add('hidden');document.getElementById('result').classList.add('hidden');document.getElementById('game').classList.remove('hidden');show();}
+function show(){
+answered=false;let q=qs[i];document.getElementById('scenario').textContent=q[1];document.getElementById('num').textContent=i+1;document.getElementById('lives').textContent=lives;document.getElementById('points').textContent=score;document.getElementById('feedback').textContent='';document.getElementById('next').disabled=true;
+let o=document.getElementById('options');o.innerHTML='';q[2].forEach((x,n)=>{let b=document.createElement('button');b.className='option';b.textContent=x;b.onclick=()=>answer(n,b);o.appendChild(b)});
+document.querySelectorAll('.level').forEach(x=>x.classList.remove('active'));document.getElementById('lv'+(Math.floor(i/2)+1)).classList.add('active');
+}
+function answer(n,b){if(answered)return;answered=true;let q=qs[i],bs=document.querySelectorAll('.option');bs.forEach((x,j)=>{x.disabled=true;if(j===q[3])x.classList.add('correct')});
+if(n===q[3]){score+=100;document.getElementById('feedback').textContent='✅ ¡Excelente! +100 puntos. '+q[4]}else{lives--;b.classList.add('wrong');document.getElementById('feedback').textContent='❌ No es la opción correcta. '+q[4];if(lives<=0){document.getElementById('feedback').textContent+=' Te quedaste sin vidas, pero puedes continuar la misión.';lives=1}}
+document.getElementById('lives').textContent=lives;document.getElementById('points').textContent=score;document.getElementById('next').disabled=false}
+function next(){if(!answered)return;if(i<qs.length-1){i++;show()}else{document.getElementById('game').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('final').textContent=score+' puntos';document.getElementById('msg').textContent=score>=700?'🌟 ¡Guardiana/o de la naturaleza! Dominas muy bien los conceptos.':score>=500?'👏 ¡Muy bien! Tienes una buena comprensión de los temas.':'🌱 Buen intento. Repasa las lecturas y vuelve a completar la misión.'}}
+</script>
+</body>
+</html>
